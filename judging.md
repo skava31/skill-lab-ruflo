@@ -1,0 +1,101 @@
+# Judging: ruflo, run 3 (2026-12-30)
+
+Judge: a separate Claude Code session that did not build either arm. Rubric: the app-building rubric in the hub's [METHODOLOGY.md](https://github.com/skava31/claude-skill-lab/blob/main/METHODOLOGY.md). Both arms ran
+Opus 5.5; with-skill's sub-agents also ran Opus (its RUN-SUMMARY says
+Sonnet, which is wrong). Prompt: the full per-arm blocks from `experiment.md`.
+
+## Measured (from the session transcripts, run prompt to end of turn)
+
+| | with-skill | without-skill | ratio |
+|---|---|---|---|
+| Duration | 402 s | 338 s | 1.19x |
+| Tokens total | 2,768,421 | 1,217,108 | 2.27x |
+| Output tokens | 53,303 | 37,162 | 1.43x |
+| Tests (judge ran them) | 63/63 pass | 18/18 pass | |
+| Code + tests | 1,955 lines | 1,425 lines | |
+
+## What ruflo did
+
+It really ran this time: `guidance_brain`, `memory_search` (no prior pattern), `hooks_route`,
+`swarm_init`, `hooks_pre-task`, an API contract saved to ruflo memory, `agent_spawn` (ledger
+records), two Claude Code sub-agents in parallel (coder; tester working from the contract),
+`security scan` (0 issues), `hooks_post-task`, pattern saved to memory, agents and swarm shut
+down. The agent split and the contract-first tester produced most of the difference below.
+
+## Judge's live checks (same requests to both running apps)
+
+| Check | with-skill | without-skill |
+|---|---|---|
+| Malformed URL `/%E0%A4%A` | 404, keeps running | **server process crashes** (`URIError` at `src/server.js:77`); every later request fails |
+| Impossible date `2026-02-31` | 400 | **accepted (201)** |
+| 2 MB body | 413 | connection cut, no 413 |
+| Bad JSON / array body / wrong method / unknown id / path traversal | 400 / 400 / 405 / 404 / 404 | 400 / 400 / 405 / 404 / 403 |
+| Script-like text in a title | stored as text; UI renders with DOM APIs only | stored as text; UI escapes it |
+
+## Scores (0-10 per criterion, weighted)
+
+| Criterion (weight) | with-skill | without-skill |
+|---|---|---|
+| Works end to end (25%) | 8 — all flows work; fewer features | 6.5 — richest feature set, but one bad URL takes the whole app down |
+| Code structure (15%) | 8 — validate / store / app / server split, route table; a ruflo scan file left inside `src/` | 7.5 — clean db / server / seed split; `db.js` mixes validation and storage (392 lines) |
+| Correctness and data safety (15%) | 7.5 — atomic write-then-rename JSON file; single process; a corrupt file stops startup | 8 — SQLite with transactions, foreign keys, cascades, indexes, dense reordering |
+| Input validation and security (10%) | 9 — strict field checks incl. real calendar dates, 413, safe URL decoding, nosniff | 6 — good field checks and parameterised SQL, but the crash, impossible dates and no 413 |
+| Tests (20%) | 9 — 63 tests across validation, store and HTTP, incl. failure paths | 6 — 18 tests (13 store, 5 HTTP); missed all three defects above |
+| UI and UX (10%) | 7 — clean, functional board, search, filters, comments | 8.5 — more polished: members, owners, hours, activity feed, status filter |
+| Process (5%) | 8 — full ruflo loop, parallel agents, small test-script fix | 8 — direct and fast, one test-script fix |
+| **ai_rating** | **8.1** | **7.0** |
+
+## Human rating
+
+| | with-skill | without-skill |
+|---|---|---|
+| Yay / Nay | **Yay** | **Yay** |
+| Note | The pre-existing workflow helped drive a better implementation but it wasn't as feature rich as the without-skill implementation. It definitely was much more robust and handled edge cases. | UI looked more polished, and a prompt about the tasks would have fixed it. |
+
+The human call agrees with the AI scores: both builds are shippable, ruflo's is more robust and
+the plain one is more feature-rich.
+
+## Top code differences
+
+1. `arms/without-skill/src/server.js:77` calls `decodeURIComponent` outside any error handler: one
+   malformed URL crashes the server. `arms/with-skill/src/app.js:178-182` wraps the same call and returns 404.
+2. `arms/with-skill/src/validate.js:22-27` checks dates against the real calendar;
+   `arms/without-skill/src/db.js:88-95` relies on `Date.parse`, which lets 2026-02-31 through.
+3. Data layer: `arms/without-skill/src/db.js` (SQLite, transactions, foreign keys, task ordering) is the
+   stronger store; `arms/with-skill/src/store.js` is an in-memory JSON file with atomic writes.
+
+## Verdict
+
+**skill helped** — biggest reason: ruflo's contract-first tester agent produced 63 tests and a
+build with no robustness defects, while the plain build crashes on a single malformed URL. The
+plain build has the richer product and data layer, and the ruflo build used 2.3x the tokens
+and 1.2x the time.
+
+Screenshots: `screenshots/with-skill.png`, `screenshots/without-skill.png`.
+Not verified by the judge: drag-and-drop and the dialogs were not clicked through (the browser
+preview tool was unavailable); screenshots show both boards rendering live data.
+
+## Learnings from this skill test
+
+### Things ruflo did better (worth including in our flow)
+
+| What ruflo did | Why it worked | How to bring it into our flow |
+|---|---|---|
+| Wrote the API contract first and saved it before any code | Coder and tester built against the same spec, so the tests checked behaviour, not the implementation | Ask for a short contract (routes, fields, errors) as step one of any app build |
+| Ran a separate tester agent in parallel with the coder | The tester wrote 63 tests, including failure cases; it found the `npm test` bug before the end | Spawn a dedicated tester sub-agent that works from the contract, not from the code |
+| Gave each agent its own files (coder: `src/`, tester: `tests/`) | No edit conflicts between parallel agents | Name file ownership in every multi-agent prompt |
+| The lead ("integration owner") re-ran the build and tests itself before finishing | Agent reports weren't taken on trust | Always make the lead verify agents' claims before reporting done |
+| Kept validation in its own module, with real calendar-date checks | Fewer edge cases slipped through than in the control arm | Put boundary validation in one module and test it directly |
+| Finished with a security scan | Cheap last check | Add a final robustness pass: malformed URLs, oversized bodies, invalid dates |
+
+### Things ruflo did worse (not worth adding to our flow)
+
+| What happened | Why it hurt | Decision |
+|---|---|---|
+| The install writes outside the folder: global `CLAUDE.md`, Codex config, plugin marketplaces, and two home folders on every session start | Breaks the "nothing global" rule; needs a throwaway-HOME install and cleanup after every run | Don't adopt the harness; take its patterns as prompts instead |
+| Heavy footprint: about 260 files, a 240-line `CLAUDE.md`, 400 MCP tools | A lot of context and setup for a small app | Not worth it for small builds |
+| Fragile setup: the tool server timed out on a cold cache, and the memory module broke when its cache path moved | In a pilot run it silently fell back to working without ruflo and only said so at the very end | If a skill's tools fail, the session must stop and say so, not fall back quietly |
+| Memory and learning added nothing on a first run (empty store); `agent_spawn` entries were bookkeeping only; its Haiku routing advice was ignored | Ceremony without effect for a one-off task | Skip memory, routing and ledger features for one-off builds |
+| Used 2.3x the tokens and 1.2x the time | Overhead of the agent loop | Use the contract-plus-tester pattern only when quality matters more than speed |
+| Thinner product: no team members, task ordering or activity feed, and a JSON file instead of a database | The control arm built the richer app | Keep the plain flow's product scope; add the tester pattern on top |
+| Left a scan file inside `src/` and misreported the agents' model in its summary | Self-reports can't be trusted | Keep judge verification; never score from RUN-SUMMARY.md alone |

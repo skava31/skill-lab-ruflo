@@ -1,0 +1,14 @@
+{
+  "name": "pm-system",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "build": "node --check src/server.js && node --check src/app.js && node --check src/store.js && node --check src/validate.js && node --check public/app.js",
+    "test": "node --test tests/*.test.js"
+  }
+}

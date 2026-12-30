@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PM System</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <h1 class="brand">PM System</h1>
+    <form id="new-project-form" class="stack">
+      <input id="new-project-name" name="name" placeholder="New project name" maxlength="100" required>
+      <textarea id="new-project-desc" name="description" placeholder="Description (optional)" maxlength="5000" rows="2"></textarea>
+      <button type="submit" class="btn primary">New project</button>
+    </form>
+    <h2 class="sidebar-heading">Projects</h2>
+    <ul id="project-list" class="project-list"></ul>
+  </aside>
+
+  <main class="main">
+    <div id="empty-state" class="empty-state">
+      <p>Select or create a project to get started.</p>
+    </div>
+
+    <section id="project-view" hidden>
+      <header class="project-header">
+        <input id="project-name" class="project-name" maxlength="100" aria-label="Project name">
+        <textarea id="project-desc" class="project-desc" maxlength="5000" rows="2" placeholder="Add a description..." aria-label="Project description"></textarea>
+      </header>
+
+      <div id="stats" class="stats"></div>
+
+      <div class="toolbar">
+        <input id="filter-q" type="search" placeholder="Search tasks..." aria-label="Search tasks">
+        <select id="filter-priority" aria-label="Filter by priority">
+          <option value="">All priorities</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+        </select>
+        <select id="filter-assignee" aria-label="Filter by assignee">
+          <option value="">All assignees</option>
+        </select>
+      </div>
+
+      <form id="new-task-form" class="new-task">
+        <input name="title" placeholder="Task title" maxlength="200" required>
+        <select name="priority" aria-label="Priority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+        </select>
+        <input name="assignee" placeholder="Assignee" maxlength="100">
+        <input name="dueDate" type="date" aria-label="Due date">
+        <button type="submit" class="btn primary">Add task</button>
+      </form>
+
+      <div id="board" class="board"></div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header class="modal-head">
+        <h2 id="modal-title">Edit task</h2>
+        <button type="button" class="btn ghost" id="modal-close" aria-label="Close">&times;</button>
+      </header>
+      <form id="task-form" class="stack">
+        <label>Title <input name="title" maxlength="200" required></label>
+        <label>Description <textarea name="description" rows="4" maxlength="5000"></textarea></label>
+        <div class="row">
+          <label>Status
+            <select name="status">
+              <option value="todo">To do</option>
+              <option value="in_progress">In progress</option>
+              <option value="review">Review</option>
+              <option value="done">Done</option>
+            </select>
+          </label>
+          <label>Priority
+            <select name="priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label>Assignee <input name="assignee" maxlength="100"></label>
+          <label>Due date <input name="dueDate" type="date"></label>
+        </div>
+        <div class="row actions">
+          <button type="button" class="btn danger" id="task-delete">Delete task</button>
+          <button type="submit" class="btn primary">Save</button>
+        </div>
+      </form>
+      <section class="comments">
+        <h3>Comments</h3>
+        <ul id="comment-list" class="comment-list"></ul>
+        <form id="comment-form" class="stack">
+          <input name="author" placeholder="Your name" maxlength="100" required>
+          <textarea name="body" placeholder="Write a comment..." rows="2" maxlength="2000" required></textarea>
+          <button type="submit" class="btn">Add comment</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

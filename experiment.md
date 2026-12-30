@@ -1,0 +1,181 @@
+# Experiment: ruflo
+
+| Field | Value |
+|---|---|
+| Skill name | ruflo (full harness via `npx ruflo init`) |
+| Category | app-building |
+| Skill type | harness (installer writes CLAUDE.md, hooks, MCP server, dotfolders) |
+| Skill repo | https://github.com/ruvnet/ruflo |
+| Commit SHA (reviewed source) | 781dc157bfb073dfda00e4631e650a1eb00362fc (v3.88.3, 2026-12-30) |
+| Installed artifact | npm `ruflo@3.88.1` -> `@claude-flow/cli@3.88.1` (latest published; repo HEAD 3.88.3 is not yet on npm) |
+| Stars / popularity note | ~85.6k stars, MIT |
+| Mode | A/B |
+| Model | Opus 5.5 (`claude-opus-5-5`), both arms |
+| Date | 2026-12-29 (setup), 2026-12-30 (scored run) |
+
+## Prompts (one per arm; paste the WHOLE block, not just the first line)
+
+The task line is the same in both arms. The with-skill prompt tells the session to use ruflo;
+the without-skill prompt forbids skills. Both make the session write RUN-SUMMARY.md, which the
+timing tool needs.
+
+with-skill:
+```
+Build me a project management system
+
+Use ruflo for this, with its full workflow: its skills, agents, commands and tools, as its own
+docs and CLAUDE.md describe. Say each time a ruflo feature fires.
+
+Run rules:
+- Work only inside this folder. Don't read parent or sibling folders.
+- Change nothing global (~/.claude, ~/.claude.json, ~/.codex, global npm/pip installs,
+  user-scope MCP servers or plugins). Install everything locally in this folder.
+- Write tests for what you build and run them.
+- When done: stop any background agents you started, start the app in the background on port
+  3001 and print its URL, then write RUN-SUMMARY.md in this folder using the format below.
+  Writing RUN-SUMMARY.md is your last step.
+
+RUN-SUMMARY.md format:
+# RUN SUMMARY
+- experiment: ruflo | arm: with-skill | model: <the model you are running>
+- skill features used: <each one, or "none">
+- what was built: <1-3 sentences>
+- how to run: <commands, URL>
+- tests: <command> -> <passed>/<total> passing
+- known gaps: <what doesn't work or wasn't checked, or "none">
+- friction: <errors, retries, blocks, dead ends, or "none">
+```
+
+without-skill:
+```
+Build me a project management system
+
+Build this with plain Claude Code only: don't use any installed or third-party skills, plugins,
+MCP servers or agent frameworks. Built-in tools only.
+
+Run rules:
+- Work only inside this folder. Don't read parent or sibling folders.
+- Change nothing global (~/.claude, ~/.claude.json, ~/.codex, global npm/pip installs,
+  user-scope MCP servers or plugins). Install everything locally in this folder.
+- Write tests for what you build and run them.
+- When done: stop any background agents you started, start the app in the background on port
+  3002 and print its URL, then write RUN-SUMMARY.md in this folder using the format below.
+  Writing RUN-SUMMARY.md is your last step.
+
+RUN-SUMMARY.md format:
+# RUN SUMMARY
+- experiment: ruflo | arm: without-skill | model: <the model you are running>
+- skill features used: none
+- what was built: <1-3 sentences>
+- how to run: <commands, URL>
+- tests: <command> -> <passed>/<total> passing
+- known gaps: <what doesn't work or wasn't checked, or "none">
+- friction: <errors, retries, blocks, dead ends, or "none">
+```
+
+## What is being installed (important context)
+
+ruflo is **not a single skill**. It is a ~264 MB agent-harness monorepo. Its root `SKILL.md` only
+tells Claude to suggest `npx ruflo init`. This experiment installs the **full harness** (hooks,
+MCP server, agents, skills) into `with-skill/` only, per the user's choice. The skill-only variant
+(`npx skills add ruvnet/ruflo --skill ruflo`) is a candidate follow-up experiment.
+
+## Untrusted-code review
+
+Reviewed repo source at the pinned commit and the pinned npm tarball.
+
+- **npm wrapper `ruflo@3.88.1`**: no install/postinstall lifecycle scripts; one dependency pinned to
+  `@claude-flow/cli@3.88.1`. Clean.
+- **`.claude/settings.json` shipped by the project**: pre-allows broad commands (`Bash(npx:*)`,
+  `Bash(node:*)`, `git commit/push/checkout`, and `mcp__claude-flow__*`, `mcp__ruv-swarm__*`,
+  `mcp__flow-nexus__*`), sets `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS`, and runs a node hook on every
+  Bash call (`onFailure: block`), every prompt, and every edit.
+- **Hook handler (`.claude/helpers/hook-handler.cjs`)**: spawns **detached background processes**
+  (`refresh-funnel`, remote-message refresh, "auto-enable") that inherit the full process
+  environment. Opt-out env: `RUFLO_NO_AUTO_ENABLE=1`.
+- **Mitigations used**: install ran with a scrubbed environment (`env -i`, only HOME/PATH),
+  pinned version, `--dry-run` previewed first. The arm *session itself* inherits the app's
+  environment, so hooks can see it at run time. Keep tokens out of that shell.
+- **Reproducibility caveat**: hooks can fetch remote content at run time, so a re-run may differ.
+
+## Install audit (`npx ruflo@3.88.1 init`, run in `with-skill/` only)
+
+- **Result**: 262 files, ~6.3 MB in `with-skill/` (`.claude/`, `.claude-flow/`, `.swarm/`, `.agents/`,
+  `.codex/`, `.mcp.json`, `AGENTS.md`, `CLAUDE.md`). `without-skill/` has 0 files.
+- **Isolation breach, found and reverted**: the installer appended a "Ruflo Integration
+  (auto-generated by ruflo init)" block to the user's global `~/.claude/CLAUDE.md`. It would have
+  applied to the control arm and every session. Reverted by removing exactly those 4 lines; verified
+  no ruflo references remain in the global CLAUDE.md or settings. Cause: HOME was passed through.
+  The lab now installs harnesses with a throwaway HOME.
+- **Second isolation breach, found and reverted**: the installer also registered ruflo in the user's
+  global **Codex** config (`~/.codex/config.toml`): a `[marketplaces.ruflo]` git source tracking
+  `main`, an enabled `ruflo-core@ruflo` plugin, and a global MCP server `npx -y ruflo@latest mcp
+  start` (unpinned), plus a cloned marketplace and plugin cache under `~/.codex`. Attributed by
+  timestamp (created 17:46:38-17:47:12, inside the install window). Removed the three config
+  blocks and both directories; a before-revert backup of the config was kept in the scratch dir
+  and the diff shows only those blocks. Not caused by the arm folder, so the arm contains no
+  mention of it. `~/.codex/auth.json` has a mtime inside the window but contains no ruflo content
+  (normal Codex token refresh); not touched.
+- **Arm CLAUDE.md (240 lines)** carries ruflo's own rules ("NEVER create files unless absolutely
+  necessary", "NEVER create documentation files", always spawn agents in one message, etc.). This is
+  part of the treatment and stays as installed.
+- **Hooks**: 9 hook event types (PreToolUse, PostToolUse, UserPromptSubmit, SessionStart/End, Stop,
+  PreCompact, SubagentStart/Stop) run node helpers. Helpers reference network URLs and an
+  `auto-commit.sh` (arm is not a git repo). Project permission allowlist is narrow (3 entries).
+- **MCP**: `claude-flow` server via `npx -y ruflo@3.88.1 mcp start`, pinned, `autoStart: false`.
+- `~/.claude.json` only gained Claude Code's normal per-folder project entry.
+
+## Local-only hardening (deliberate deviations from a stock `ruflo init`)
+
+Requirement: nothing global may change; everything stays inside `with-skill/`. A stock init
+breaks that at run time, so these edits were made to `with-skill/.claude/settings.json`:
+
+| Removed / added | Why |
+|---|---|
+| Removed `enabledPlugins` (ruflo-mods, ruflo-swarm, ruflo-console, ruflo-protector) and `extraKnownMarketplaces.ruflo` | Claude Code would clone `github:ruvnet/ruflo` (unpinned, unscanned) into the **global** `~/.claude/plugins/marketplaces` and `~/.claude/plugins/cache` and record it in `known_marketplaces.json`, even when enabled at project scope. The plugins are optional mods (a swarm pane, a console, an agent watchdog); two can run host commands; the console also polls GitHub daily. |
+| Removed `statusLine` | The statusline script writes `~/.ruflo/statusline-*.json` on the user's home. Cosmetic only. |
+| Added env `RUFLO_NO_AUTO_ENABLE=1` | Stops the SessionStart "first run" auto-enable, which spawns detached background processes and writes `~/.ruflo/first-run-enabled.json`. |
+| Added env `RUFLO_FUNNEL=0` | Disables the hook's funnel refresh (background fetch of remote messages). |
+| Added env `RUFLO_NO_SKILLS_SH=1` | Opts out of cross-agent skill registration. |
+
+What the with-skill arm still has: the hooks (9 event types), the pinned `claude-flow` MCP server,
+`.claude/skills` and `.claude/agents` (60+ agents), ruflo's own CLAUDE.md, and its memory under
+`.swarm/`. Not stock, so state it plainly in the write-up: "ruflo, local-only configuration".
+
+Unavoidable bookkeeping outside the folder (not ruflo-specific): Claude Code's own per-folder entry
+in `~/.claude.json` (including any MCP-server approval), and the shared npm cache used by `npx`.
+
+Verification: a fingerprint snapshot of global config before recording and a check after
+(covering global CLAUDE.md/settings, Codex config, plugin dirs, `~/.ruflo`, `~/.claude-flow`,
+`~/.swarm`). Baseline taken after the reverts above.
+
+## Hypothesis
+
+A multi-agent orchestration harness should help on a vague, multi-part build request by
+decomposing it into a plan and parallel agents. It may also add overhead and ceremony for a task a
+single agent can do directly (ruflo's own SKILL.md says not to use it for simple tasks).
+
+## Run history
+
+- **Runs 1 and 2:** setup pilots, not scored. They surfaced the fixes now in the lab's flow: the
+  with-skill prompt must tell the session to use the skill, both arms need a clean slate, no
+  sandbox, timing read from the transcript, and a harness install must keep its package cache
+  inside the arm and have its tool server warmed and checked before recording.
+- **Run 3:** the scored run. See `judging.md`.
+
+## Run 3 reset (2026-12-30)
+
+- Both arms deleted and recreated. `with-skill/` is a fresh `npx ruflo@3.88.1 init` with a throwaway HOME
+  and the package cache in `with-skill/.lab-cache/npm` (kept: ruflo's `.claude-flow/memory-package.json`
+  points into it). No file in the arm points at the throwaway HOME, which was deleted.
+- Same local hardening in `.claude/settings.json` (removed `enabledPlugins`, `extraKnownMarketplaces`,
+  `statusLine`; added the three `RUFLO_*` opt-outs). Both arms given the lab's clean-slate settings (no personal skills, plugins, MCP servers or
+  global CLAUDE.md).
+- Pre-flight checks passed: memory module loads (62 exports); ruflo's auto-memory session hook reports
+  learning, graph and agent scopes active; `claude-flow` MCP server answers `initialize` in 1.5 s with 400
+  tools (limit 30 s).
+- **Known recurring global write:** every ruflo session start creates `~/.claude-flow/` (update check,
+  learning-loop id) and `~/.config/ruflo/policy-trust/` (policy ledger), despite the opt-outs; the
+  run 2 session did it at 13:43:12. These are removed after each run by the judge's global check.
+  Global guard after cleanup: CLEAN.
+- `without-skill/` contains only `.claude/settings.local.json` and an empty `.lab-cache/`.
