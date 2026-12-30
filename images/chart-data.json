@@ -1,0 +1,9 @@
+{
+  "skill": "ruflo",
+  "overall": [8.1, 7.0],
+  "criteria": [["Works end to end", 8, 6.5], ["Code structure", 8, 7.5], ["Data safety", 7.5, 8],
+               ["Validation & security", 9, 6], ["Tests", 9, 6], ["UI and UX", 7, 8.5], ["Process", 8, 8]],
+  "measures": [["Time to build", 402, 338, "6m 42s", "5m 38s"],
+               ["Tokens used", 2.77, 1.22, "2.8M", "1.2M"],
+               ["Tests written", 63, 18, "63", "18"]]
+}

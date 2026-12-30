@@ -1,38 +1,38 @@
 # Does ruflo make Claude Code build better apps?
 
-**Kind of. Ruflo built the sturdier app, and plain Claude Code built the nicer one.**
+**Kind of. Ruflo built the sturdier app, and vanilla Claude Code built the nicer one.**
 
 - I gave two Claude Code sessions the same one-line request: "Build me a project management
   system".
 - One had [ruflo](https://github.com/ruvnet/ruflo) installed, a popular multi-agent harness.
-  The other was plain Claude Code.
+  The other was vanilla Claude Code.
 - Both apps worked, and I'd ship either one. Ruflo's used about twice the tokens.
 
-| ruflo | plain Claude Code |
+| ruflo | vanilla Claude Code |
 |---|---|
-| ![The ruflo build: a kanban board with search, filters and comments](screenshots/with-skill.png) | ![The plain build: a kanban board with team members, hours and an activity feed](screenshots/without-skill.png) |
+| ![The ruflo build: a kanban board with search, filters and comments](screenshots/with-skill.png) | ![The vanilla build: a kanban board with team members, hours and an activity feed](screenshots/without-skill.png) |
 
 ## How they scored
 
-**Ruflo won on tests and input checks. Plain Claude Code won on the UI.**
+**Ruflo won on tests and input checks. Vanilla Claude Code won on the UI.**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/scores-dark.svg">
-  <img alt="Radar chart of judge scores out of 10, ruflo vs plain: works end to end 8 vs 6.5, code structure 8 vs 7.5, data safety 7.5 vs 8, validation and security 9 vs 6, tests 9 vs 6, UI 7 vs 8.5, process 8 vs 8" src="images/scores-light.svg" width="560">
+  <img alt="Radar chart of judge scores out of 10, ruflo vs vanilla: works end to end 8 vs 6.5, code structure 8 vs 7.5, data safety 7.5 vs 8, validation and security 9 vs 6, tests 9 vs 6, UI 7 vs 8.5, process 8 vs 8" src="images/scores-light.svg" width="560">
 </picture>
 
 - The biggest gaps are tests and validation, 9 against 6 on both. That's where ruflo's way of
   working paid off.
-- The plain build scored higher on the UI (8.5 against 7) and slightly higher on data safety,
+- The vanilla build scored higher on the UI (8.5 against 7) and slightly higher on data safety,
   because it stores everything in a real database.
 - A separate Claude session that built neither app gave the scores. Overall it's 8.1 for ruflo
-  and 7.0 for plain.
+  and 7.0 for vanilla.
 
 ## What each app can do
 
-**The plain build has more features.**
+**The vanilla build has more features.**
 
-| | ruflo | plain |
+| | ruflo | vanilla |
 |---|---|---|
 | Projects and a kanban board with drag and drop | ✅ | ✅ |
 | Search, filters, priorities and due dates | ✅ | ✅ |
@@ -43,27 +43,27 @@
 | Demo data on first start | – | ✅ |
 | Where the data lives | a JSON file | a SQLite database |
 
-- Plain Claude Code spent its effort on the product. Ruflo spent it on process: planning,
+- Vanilla Claude Code spent its effort on the product. Ruflo spent it on process: planning,
   splitting the work and testing.
 - Neither was told which features to build, so this is what each one chose to do with a vague
   request.
 
 ## How they handled bad input
 
-**One bad URL crashed the plain build.**
+**One bad URL crashed the vanilla build.**
 
-| What I sent | ruflo | plain |
+| What I sent | ruflo | vanilla |
 |---|---|---|
 | A malformed URL (`/%E0%A4%A`) | ✅ 404, keeps running | ❌ the server crashes |
 | A task due on February 31 | ✅ rejected | ❌ saved |
 | A 2 MB request body | ✅ refused with a 413 | ❌ connection dropped |
 | Bad JSON, a wrong method, an unknown id | ✅ handled | ✅ handled |
 
-- The crash is one line: the plain build decodes the URL without catching errors
+- The crash is one line: the vanilla build decodes the URL without catching errors
   ([`server.js:77`](arms/without-skill/src/server.js#L77)). Ruflo's build wraps the same call
   ([`app.js:178`](arms/with-skill/src/app.js#L178-L182)).
 - After the crash, every request fails until someone restarts the server.
-- The plain build's 18 tests did try some bad input, like broken JSON, but never a malformed
+- The vanilla build's 18 tests did try some bad input, like broken JSON, but never a malformed
   URL or an impossible date, so nothing caught these.
 
 ## Why ruflo's held up
@@ -72,7 +72,7 @@
 
 ```mermaid
 flowchart LR
-  subgraph P[plain Claude Code]
+  subgraph P[vanilla Claude Code]
     direction LR
     E[Write the app] --> F[Write some tests] --> G[Run them]
   end
@@ -87,7 +87,7 @@ flowchart LR
 
 - Because the tester worked from the spec, not the code, it tested what the app should do,
   including what should happen when things go wrong.
-- That gave 63 tests across validation, storage and HTTP, against 18 for the plain build.
+- That gave 63 tests across validation, storage and HTTP, against 18 for the vanilla build.
 - Each agent owned its own files, so they could work at the same time without getting in each
   other's way.
 
@@ -97,7 +97,7 @@ flowchart LR
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/numbers-dark.svg">
-  <img alt="Bar chart, ruflo vs plain: time 6m 42s vs 5m 38s, tokens 2.8M vs 1.2M, tests 63 vs 18" src="images/numbers-light.svg" width="560">
+  <img alt="Bar chart, ruflo vs vanilla: time 6m 42s vs 5m 38s, tokens 2.8M vs 1.2M, tests 63 vs 18" src="images/numbers-light.svg" width="560">
 </picture>
 
 - The extra tokens come from ruflo's extra steps: the planning, a second agent working in
@@ -114,7 +114,7 @@ flowchart LR
   nothing I could see on a first run.
 - Writing the spec first and handing it to a separate tester is cheap, and it's what caught the
   bugs. I'm adding that to my own prompts.
-- The plain build's feature list was better, so the best version is probably plain Claude Code
+- The vanilla build's feature list was better, so the best version is probably vanilla Claude Code
   plus that one habit.
 
 ## Try it
@@ -127,7 +127,7 @@ flowchart LR
   cd arms/with-skill && npm test && npm start
   ```
 
-- The plain build needs Node 22.5 or later, for its built-in SQLite, and runs on port 3002:
+- The vanilla build needs Node 22.5 or later, for its built-in SQLite, and runs on port 3002:
 
   ```bash
   cd arms/without-skill && npm test && npm start
