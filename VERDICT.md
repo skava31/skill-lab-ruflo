@@ -3,8 +3,8 @@
 **Ruflo made the app sturdier, and almost all of that came from one habit.**
 
 - I asked two Claude Code sessions to "build me a project management system". One used ruflo,
-  the other was plain Claude Code.
-- Ruflo's build scored 8.1 out of 10 and the plain one 7.0. I'd ship either.
+  the other was vanilla Claude Code.
+- Ruflo's build scored 8.1 out of 10 and the vanilla one 7.0. I'd ship either.
 - The charts, screenshots and code differences are in the [README](README.md). This page is
   about what I expected, what surprised me and what I'm keeping.
 
@@ -20,10 +20,10 @@
 
 **I was right about the overhead, and wrong about where the benefit would show up.**
 
-- I expected a bigger or better-planned product. Instead, the plain build had more features:
+- I expected a bigger or better-planned product. Instead, the vanilla build had more features:
   team members, hour tracking, an activity feed and a real database.
 - Ruflo's benefit showed up in correctness. Its build handled every bad request I sent, and the
-  plain build crashed on one malformed URL and saved a task due on February 31.
+  vanilla build crashed on one malformed URL and saved a task due on February 31.
 - The price was 2.3 times the tokens and about a minute more.
 
 ## What surprised me
@@ -51,13 +51,13 @@
     app should do.
 - Have a separate tester agent work from the spec, in parallel with the coder.
   - Why: it thinks about what should go wrong. That gave 63 tests against 18, and ruflo's build
-    had none of the three bugs the plain build shipped.
+    had none of the three bugs the vanilla build shipped.
 - Give each parallel agent its own files.
   - Why: two agents never edit the same file, so nothing conflicts.
 - Make the lead re-run the build and tests before saying it's done.
   - Why: agents' own reports aren't always right.
 - End with a quick pass of bad input: malformed URLs, oversized bodies, impossible dates.
-  - Why: it's cheap, and it's exactly where the plain build failed.
+  - Why: it's cheap, and it's exactly where the vanilla build failed.
 
 ## Not worth copying
 
@@ -74,4 +74,4 @@
   - Why: you think you tested the skill when you didn't. The session should stop and say so.
 - Paying 2.3 times the tokens by default.
   - Why: the one habit that helped should need far fewer tokens on its own, though I haven't
-    measured that yet. The best version is probably plain Claude Code plus that habit.
+    measured that yet. The best version is probably vanilla Claude Code plus that habit.

@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="540" viewBox="0 0 640 540" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="Judge scores out of 10, ruflo vs plain Claude Code: Works end to end 8 vs 6.5; Code structure 8 vs 7.5; Data safety 7.5 vs 8; Validation &amp; security 9 vs 6; Tests 9 vs 6; UI and UX 7 vs 8.5; Process 8 vs 8">
-<rect x="200" y="14" width="12" height="12" rx="3" fill="#257de0"/><text x="218" y="24" font-size="13" fill="#191919">ruflo (8.1)</text>
-<rect x="318" y="14" width="12" height="12" rx="3" fill="#f47230"/><text x="336" y="24" font-size="13" fill="#191919">plain Claude Code (7.0)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="540" viewBox="0 0 640 540" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="Judge scores out of 10, ruflo vs vanilla Claude Code: Works end to end 8 vs 6.5; Code structure 8 vs 7.5; Data safety 7.5 vs 8; Validation &amp; security 9 vs 6; Tests 9 vs 6; UI and UX 7 vs 8.5; Process 8 vs 8">
+<rect x="200" y="14" width="12" height="12" rx="3" fill="#257de0"/><text x="218" y="24" font-size="13" fill="#191919">ruflo (8.1)</text><rect x="321" y="14" width="12" height="12" rx="3" fill="#f47230"/><text x="339" y="24" font-size="13" fill="#191919">vanilla Claude Code (7.0)</text>
 <polygon points="320.0,252.0 345.8,264.4 352.2,292.3 334.3,314.7 305.7,314.7 287.8,292.3 294.2,264.4" fill="none" stroke="#d0d7de" stroke-width="1"/>
 <polygon points="320.0,219.0 371.6,243.8 384.3,299.7 348.6,344.5 291.4,344.5 255.7,299.7 268.4,243.8" fill="none" stroke="#d0d7de" stroke-width="1"/>
 <polygon points="320.0,186.0 397.4,223.3 416.5,307.0 363.0,374.2 277.0,374.2 223.5,307.0 242.6,223.3" fill="none" stroke="#d0d7de" stroke-width="1"/>
@@ -45,5 +44,5 @@
 <text x="133.4" y="343.6" font-size="12" text-anchor="end" fill="#666666">7 vs 8.5</text>
 <text x="170.4" y="165.7" font-size="13" font-weight="600" text-anchor="end" fill="#191919">Process</text>
 <text x="170.4" y="181.7" font-size="12" text-anchor="end" fill="#666666">8 vs 8</text>
-<text x="320" y="530" font-size="11" text-anchor="middle" fill="#666666">AI judge scores out of 10 (ruflo vs plain). Further out is better.</text>
+<text x="320" y="530" font-size="11" text-anchor="middle" fill="#666666">AI judge scores out of 10 (ruflo vs vanilla). Further out is better.</text>
 </svg>
