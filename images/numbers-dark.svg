@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="284" viewBox="0 0 640 284" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="ruflo vs plain Claude Code: time 6m42s vs 5m38s, tokens 2.8M vs 1.2M, tests 63 vs 18">
+<rect x="72" y="12" width="12" height="12" rx="3" fill="#338ced"/><text x="90" y="22" font-size="13" fill="#efefef">ruflo</text>
+<rect x="152" y="12" width="12" height="12" rx="3" fill="#e76624"/><text x="170" y="22" font-size="13" fill="#efefef">plain Claude Code</text>
+<text x="12" y="52" font-size="14" font-weight="600" fill="#efefef">Time to build</text>
+<text x="64" y="73" font-size="12" text-anchor="end" fill="#9c9c9c">ruflo</text>
+<path d="M72,62 h396.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-396.0 z" fill="#338ced"/>
+<text x="480.0" y="73" font-size="12" fill="#efefef">6m 42s</text>
+<text x="64" y="89" font-size="12" text-anchor="end" fill="#9c9c9c">plain</text>
+<path d="M72,78 h332.318407960199 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-332.318407960199 z" fill="#e76624"/>
+<text x="416.318407960199" y="89" font-size="12" fill="#efefef">5m 38s</text>
+<text x="12" y="126" font-size="14" font-weight="600" fill="#efefef">Tokens used</text>
+<text x="64" y="147" font-size="12" text-anchor="end" fill="#9c9c9c">ruflo</text>
+<path d="M72,136 h396.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-396.0 z" fill="#338ced"/>
+<text x="480.0" y="147" font-size="12" fill="#efefef">2.8M</text>
+<text x="64" y="163" font-size="12" text-anchor="end" fill="#9c9c9c">plain</text>
+<path d="M72,152 h172.17328519855596 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-172.17328519855596 z" fill="#e76624"/>
+<text x="256.17328519855596" y="163" font-size="12" fill="#efefef">1.2M</text>
+<text x="12" y="200" font-size="14" font-weight="600" fill="#efefef">Tests written</text>
+<text x="64" y="221" font-size="12" text-anchor="end" fill="#9c9c9c">ruflo</text>
+<path d="M72,210 h396.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-396.0 z" fill="#338ced"/>
+<text x="480.0" y="221" font-size="12" fill="#efefef">63</text>
+<text x="64" y="237" font-size="12" text-anchor="end" fill="#9c9c9c">plain</text>
+<path d="M72,226 h110.28571428571428 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-110.28571428571428 z" fill="#e76624"/>
+<text x="194.28571428571428" y="237" font-size="12" fill="#efefef">18</text>
+<text x="12" y="268" font-size="11" fill="#9c9c9c">Each row has its own scale. One run per build.</text>
+</svg>

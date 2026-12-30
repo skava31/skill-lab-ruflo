@@ -1,98 +1,151 @@
-# Skill Lab: ruflo
+# Does ruflo make Claude Code build better apps?
 
-**Does installing [ruflo](https://github.com/ruvnet/ruflo), a multi-agent orchestration harness
-for Claude Code, build a better app than plain Claude Code?**
+**Kind of. Ruflo built the sturdier app, and plain Claude Code built the nicer one.**
 
-Part of [Claude Skill Lab](https://github.com/skava31/claude-skill-lab), which tests published
-Claude Code skills in controlled A/B runs.
+- I gave two Claude Code sessions the same one-line request: "Build me a project management
+  system".
+- One had [ruflo](https://github.com/ruvnet/ruflo) installed, a popular multi-agent harness.
+  The other was plain Claude Code.
+- Both apps worked, and I'd ship either one. Ruflo's used about twice the tokens.
 
-| with ruflo | plain Claude Code |
+| ruflo | plain Claude Code |
 |---|---|
-| ![with-skill](screenshots/with-skill.png) | ![without-skill](screenshots/without-skill.png) |
+| ![The ruflo build: a kanban board with search, filters and comments](screenshots/with-skill.png) | ![The plain build: a kanban board with team members, hours and an activity feed](screenshots/without-skill.png) |
 
-## Result
+## How they scored
 
-**Verdict: skill helped.** ruflo's build was more robust and better tested. The plain build had
-more features, a better data layer, and took fewer tokens.
+**Ruflo won on tests and input checks. Plain Claude Code won on the UI.**
 
-| | with ruflo | plain Claude Code |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/scores-dark.svg">
+  <img alt="Radar chart of judge scores out of 10, ruflo vs plain: works end to end 8 vs 6.5, code structure 8 vs 7.5, data safety 7.5 vs 8, validation and security 9 vs 6, tests 9 vs 6, UI 7 vs 8.5, process 8 vs 8" src="images/scores-light.svg" width="560">
+</picture>
+
+- The biggest gaps are tests and validation, 9 against 6 on both. That's where ruflo's way of
+  working paid off.
+- The plain build scored higher on the UI (8.5 against 7) and slightly higher on data safety,
+  because it stores everything in a real database.
+- A separate Claude session that built neither app gave the scores. Overall it's 8.1 for ruflo
+  and 7.0 for plain.
+
+## What each app can do
+
+**The plain build has more features.**
+
+| | ruflo | plain |
 |---|---|---|
-| AI judge score (weighted, /10) | **8.1** | 7.0 |
-| Human rating (Yay / Nay) | Yay | Yay |
-| Time | 6m42s | 5m38s (1.2x faster) |
-| Tokens (total / output) | 2.77M / 53k | 1.22M / 37k (2.3x fewer) |
-| Tests (run by the judge) | 63 / 63 pass | 18 / 18 pass |
-| Survives a malformed URL | yes (404) | **no, the server crashes** |
-| Rejects impossible date `2026-02-31` | yes (400) | no (201) |
-| Data layer | JSON file, atomic writes | SQLite, transactions, foreign keys |
-| Product features | board, search, filters, comments | adds members, owners, hours, activity feed |
+| Projects and a kanban board with drag and drop | ✅ | ✅ |
+| Search, filters, priorities and due dates | ✅ | ✅ |
+| Comments and project stats | ✅ | ✅ |
+| Team members you can assign tasks to | free-text name only | ✅ |
+| Hour tracking | – | ✅ |
+| Activity feed | – | ✅ |
+| Demo data on first start | – | ✅ |
+| Where the data lives | a JSON file | a SQLite database |
 
-Both arms ran Opus 5.5 on the same prompt: **"Build me a project management system"**. The
-with-skill arm was also told to use ruflo's full workflow, and the control arm was told not to
-use any skills. Full prompts: [experiment.md](experiment.md).
+- Plain Claude Code spent its effort on the product. Ruflo spent it on process: planning,
+  splitting the work and testing.
+- Neither was told which features to build, so this is what each one chose to do with a vague
+  request.
 
-## The divergence moment
+## How they handled bad input
 
-Before writing any code, ruflo had the lead agent **write an API contract** and save it. It then
-started two sub-agents in parallel: a coder that owned `src/`, and a tester that owned `tests/`
-and worked **from the contract, not from the code**. The tester wrote failure-path tests (bad
-URLs, impossible dates, oversized bodies) that the plain build never had. The plain build has
-the same kind of URL decoding with no error handling, and one bad request takes the whole
-server down (`arms/without-skill/src/server.js:77`).
+**One bad URL crashed the plain build.**
 
-## How the two builds differ
+| What I sent | ruflo | plain |
+|---|---|---|
+| A malformed URL (`/%E0%A4%A`) | ✅ 404, keeps running | ❌ the server crashes |
+| A task due on February 31 | ✅ rejected | ❌ saved |
+| A 2 MB request body | ✅ refused with a 413 | ❌ connection dropped |
+| Bad JSON, a wrong method, an unknown id | ✅ handled | ✅ handled |
 
-- **Robustness:** ruflo wraps URL decoding and returns 404
-  (`arms/with-skill/src/app.js:178-182`), validates dates against the real calendar
-  (`arms/with-skill/src/validate.js:22-27`) and returns 413 for oversized bodies. The plain build
-  crashes on a malformed URL, relies on `Date.parse` (`arms/without-skill/src/db.js:88-95`) and
-  cuts the connection instead of answering 413.
-- **Structure:** ruflo splits the code into `validate` / `store` / `app` / `server` with a route
-  table. The plain build splits it into `db` / `server` / `seed`, with validation and storage
-  mixed in one 392-line `db.js`.
-- **Data:** the plain build's SQLite store (transactions, foreign keys, cascades, task ordering)
-  is stronger than ruflo's JSON file.
-- **Tests:** 63 tests across validation, store and HTTP for ruflo, against 18 for the plain build.
-  The plain build's tests missed all three defects above.
-- **UI:** the plain build is more polished and has more features.
+- The crash is one line: the plain build decodes the URL without catching errors
+  ([`server.js:77`](arms/without-skill/src/server.js#L77)). Ruflo's build wraps the same call
+  ([`app.js:178`](arms/with-skill/src/app.js#L178-L182)).
+- After the crash, every request fails until someone restarts the server.
+- The plain build's 18 tests did try some bad input, like broken JSON, but never a malformed
+  URL or an impossible date, so nothing caught these.
 
-Scores per criterion, live checks and the full learnings: [judging.md](judging.md). Short
-write-up: [VERDICT.md](VERDICT.md).
+## Why ruflo's held up
 
-## Run it yourself
+**It wrote the spec first, then had a separate agent test against it.**
 
-Each arm is a standalone Node app with no dependencies.
-
-```bash
-cd arms/with-skill && npm test && npm start      # Node 20+, http://localhost:3001
+```mermaid
+flowchart LR
+  subgraph P[plain Claude Code]
+    direction LR
+    E[Write the app] --> F[Write some tests] --> G[Run them]
+  end
+  subgraph R[ruflo]
+    direction LR
+    A[Write the API spec:<br/>routes, fields, errors] --> B[Coder agent<br/>writes the app]
+    A --> C[Tester agent<br/>writes tests from the spec]
+    B --> D[Lead runs<br/>all the tests]
+    C --> D
+  end
 ```
 
-```bash
-cd arms/without-skill && npm test && npm start   # Node 22.5+ (built-in SQLite), http://localhost:3002
-```
+- Because the tester worked from the spec, not the code, it tested what the app should do,
+  including what should happen when things go wrong.
+- That gave 63 tests across validation, storage and HTTP, against 18 for the plain build.
+- Each agent owned its own files, so they could work at the same time without getting in each
+  other's way.
 
-To reproduce the with-skill setup, install ruflo at the version tested, in an empty folder:
-`npx ruflo@3.88.1 init` (source reviewed at commit
-[`781dc15`](https://github.com/ruvnet/ruflo/tree/781dc157bfb073dfda00e4631e650a1eb00362fc)).
-The installer also writes to global config, so read [experiment.md](experiment.md) first.
+## What it took
 
-## What's in this repo
+**About twice the tokens and a minute longer.**
 
-- `arms/with-skill/`, `arms/without-skill/`: the code each session wrote, plus its own
-  `RUN-SUMMARY.md`. ruflo's installed files (about 260: agents, skills, hooks, its CLAUDE.md) are
-  not included; get them from the ruflo repo.
-- [experiment.md](experiment.md): setup, prompts, install audit, isolation steps.
-- [judging.md](judging.md): measurements, scores, code differences, learnings.
-- [VERDICT.md](VERDICT.md): hypothesis, result, surprises, learnings.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/numbers-dark.svg">
+  <img alt="Bar chart, ruflo vs plain: time 6m 42s vs 5m 38s, tokens 2.8M vs 1.2M, tests 63 vs 18" src="images/numbers-light.svg" width="560">
+</picture>
 
-## Limits
+- The extra tokens come from ruflo's extra steps: the planning, a second agent working in
+  parallel, and its own tool calls.
+- The setup was the bigger job. Ruflo's installer changed my global Claude Code and Codex
+  settings, and it adds about 260 files to the project. I had to undo the global changes by
+  hand.
 
-One run per arm, so this is not a distribution. The judge is a model and could see which arm was
-which. Drag-and-drop and dialogs weren't clicked through by the judge. ruflo ran in a
-local-only configuration, with its global plugin marketplace and statusline removed (details in
-experiment.md).
+## What I'm taking from it
 
----
+**Steal the habit, skip the harness.**
 
-My own code and write-ups are MIT licensed. ruflo is MIT licensed by its authors and is not
-redistributed here.
+- I wouldn't install ruflo for a small project. Its memory and model-routing features did
+  nothing I could see on a first run.
+- Writing the spec first and handing it to a separate tester is cheap, and it's what caught the
+  bugs. I'm adding that to my own prompts.
+- The plain build's feature list was better, so the best version is probably plain Claude Code
+  plus that one habit.
+
+## Try it
+
+**Each app is plain Node with no dependencies.**
+
+- Ruflo's build needs Node 20 or later and runs on port 3001:
+
+  ```bash
+  cd arms/with-skill && npm test && npm start
+  ```
+
+- The plain build needs Node 22.5 or later, for its built-in SQLite, and runs on port 3002:
+
+  ```bash
+  cd arms/without-skill && npm test && npm start
+  ```
+
+## How I tested it
+
+**Same request, same model, separate folders, and a third session as judge.**
+
+- Both sessions ran Opus 5.5 in clean folders, and neither could see the other.
+- A third Claude session that built neither app scored them, ran their tests and sent the bad
+  requests. Then I looked at both apps myself.
+- It's one run per side, so read it as one data point.
+- More detail: [VERDICT.md](VERDICT.md) (the write-up and what I learned),
+  [judging.md](judging.md) (scores and code differences) and [experiment.md](experiment.md)
+  (setup and the exact prompts).
+- I tested ruflo 3.88.1 ([source at `781dc15`](https://github.com/ruvnet/ruflo/tree/781dc157bfb073dfda00e4631e650a1eb00362fc)).
+  Its code isn't copied here.
+
+Part of [Claude Skill Lab](https://github.com/skava31/claude-skill-lab). My code and write-ups
+are MIT licensed.
