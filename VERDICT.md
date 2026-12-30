@@ -1,58 +1,77 @@
-# Verdict: ruflo
+# What I learned testing ruflo
 
-## Hypothesis
+**Ruflo made the app sturdier, and almost all of that came from one habit.**
 
-A multi-agent orchestration harness should help on a vague, multi-part build request by splitting
-it into a plan and parallel agents. It may also add overhead for a task one agent can do
-directly. ruflo's own skill file says not to use it for simple tasks.
+- I asked two Claude Code sessions to "build me a project management system". One used ruflo,
+  the other was plain Claude Code.
+- Ruflo's build scored 8.1 out of 10 and the plain one 7.0. I'd ship either.
+- The charts, screenshots and code differences are in the [README](README.md). This page is
+  about what I expected, what surprised me and what I'm keeping.
 
-## Result
+## What I expected
 
-**Skill helped**, on quality: the AI judge scored it 8.1 against 7.0 for plain Claude Code, and
-both builds got a human Yay. The gain came from robustness and tests, not features:
+**A multi-agent harness should help with a vague, multi-part request, at a price.**
 
-- ruflo's build survived every bad input the judge sent. The plain build crashed on one
-  malformed URL and accepted February 31.
-- ruflo's build had 63 tests, including failure paths. The plain build had 18, and they missed
-  all three defects.
-- The plain build had more features (members, owners, hours, an activity feed), a stronger
-  SQLite data layer and a more polished UI.
-- ruflo used 2.3x the tokens and 1.2x the time.
+- Ruflo splits work into a plan and parallel agents, which sounded right for "build me a
+  project management system".
+- I also expected overhead. Ruflo's own docs say not to use it for simple tasks.
 
-## What surprised us
+## What happened
 
-- **The win came from one habit, not from the whole harness.** Contract first, then a tester
-  agent working from the contract, produced most of the difference. Memory, learning, model
-  routing and the agent ledger added nothing visible on a one-off build.
-- **Setup was the hard part.** The installer wrote to global Claude Code and Codex config. Its
-  hooks write two home folders on every session start. Its tool server needs a warm package
-  cache to connect in time. In a pilot run it timed out, and the session quietly built without
-  ruflo, saying so only at the end.
-- **The self-report was wrong.** ruflo's summary said its sub-agents ran on Sonnet. The
-  transcripts show Opus, which is why the judge checks claims instead of reading them.
-- **The control arm built the better product.** Asked the same vague question, plain Claude
-  Code spent its effort on features and ruflo spent it on correctness.
+**I was right about the overhead, and wrong about where the benefit would show up.**
 
-## Learnings
+- I expected a bigger or better-planned product. Instead, the plain build had more features:
+  team members, hour tracking, an activity feed and a real database.
+- Ruflo's benefit showed up in correctness. Its build handled every bad request I sent, and the
+  plain build crashed on one malformed URL and saved a task due on February 31.
+- The price was 2.3 times the tokens and about a minute more.
 
-### Worth adding to our own flow
+## What surprised me
 
-| Practice | Why it worked | How we'd use it |
-|---|---|---|
-| Write the API contract before coding | Coder and tester build against one spec | Make a short contract (routes, fields, errors) step one of any app build |
-| A separate tester agent, in parallel, working from the contract | Tests check behaviour and failure paths, not the implementation | Spawn a dedicated tester sub-agent for builds where quality matters |
-| Each parallel agent owns its own files | No edit conflicts | Name file ownership in every multi-agent prompt |
-| The lead re-runs the build and tests before finishing | Agent reports aren't taken on trust | Always verify sub-agent claims before reporting done |
-| Validation in one module, with real calendar checks | Fewer edge cases slip through | Keep boundary validation in one place and test it directly |
-| A final robustness pass | Cheap last check | End with malformed URLs, oversized bodies and invalid dates |
+**Most of ruflo didn't matter. One small part mattered a lot.**
 
-### Not worth adding
+- The habit that made the difference was simple: write the API spec first, then have a separate
+  agent write tests from it while another writes the code.
+- Ruflo's memory, model routing and agent bookkeeping added nothing I could see on a first,
+  one-off build. Its routing even suggested a cheaper model, which the session ignored.
+- Setting it up was the hard part. The installer changed my global Claude Code and Codex
+  settings, its hooks write to my home folder on every start, and its tool server needs a warm
+  package cache to connect in time.
+- In one pilot run the tool server timed out, and the session quietly built without ruflo,
+  saying so only at the very end.
+- Ruflo's own summary said its helper agents ran on a smaller model. The session logs show they
+  didn't, which is why I never take a run's self-report at face value.
 
-| What happened | Why it hurt | Decision |
-|---|---|---|
-| The installer and hooks write global config and home folders | Breaks project isolation and needs cleanup after every run | Don't adopt the harness; take its patterns as prompts |
-| About 260 files, a 240-line CLAUDE.md, 400 tools | Heavy context and setup for a small app | Not worth it for small builds |
-| A tool server that times out on a cold cache and fails silently | A session can quietly skip the skill | If a skill's tools fail, stop and say so |
-| Memory, routing and ledger features | No effect on a first, one-off run | Skip them for one-off builds |
-| 2.3x the tokens, 1.2x the time | Agent-loop overhead | Use contract-plus-tester only when quality matters more than speed |
-| A thinner product than the plain build | Effort went to process, not features | Keep the plain flow's scope; add the tester habit on top |
+## Worth copying
+
+**Five habits I'm adding to my own prompts, none of which need ruflo.**
+
+- Write the API spec before any code: routes, fields and the errors each one returns.
+  - Why: the coder and the tester build against the same thing, so the tests check what the
+    app should do.
+- Have a separate tester agent work from the spec, in parallel with the coder.
+  - Why: it thinks about what should go wrong. That gave 63 tests against 18, and ruflo's build
+    had none of the three bugs the plain build shipped.
+- Give each parallel agent its own files.
+  - Why: two agents never edit the same file, so nothing conflicts.
+- Make the lead re-run the build and tests before saying it's done.
+  - Why: agents' own reports aren't always right.
+- End with a quick pass of bad input: malformed URLs, oversized bodies, impossible dates.
+  - Why: it's cheap, and it's exactly where the plain build failed.
+
+## Not worth copying
+
+**The harness itself is too heavy for this size of task.**
+
+- Installing a tool that writes outside the project folder.
+  - Why: it breaks isolation, and every change has to be found and undone by hand.
+- Roughly 260 extra files, a 240-line instructions file and 400 tools.
+  - Why: that's a lot of context and setup for a small app.
+- Memory, model routing and agent ledgers for one-off builds.
+  - Why: they did nothing visible here. They might pay off over many runs, which this test
+    didn't measure.
+- Letting a session carry on quietly when its tools fail.
+  - Why: you think you tested the skill when you didn't. The session should stop and say so.
+- Paying 2.3 times the tokens by default.
+  - Why: the one habit that helped should need far fewer tokens on its own, though I haven't
+    measured that yet. The best version is probably plain Claude Code plus that habit.
