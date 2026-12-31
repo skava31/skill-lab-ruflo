@@ -88,6 +88,14 @@ Claims picked after the run, rated against the scored with-skill run (`docs/rubr
 
 **Pitch label: Mostly hype** (score 0.33: two partly, one didn't hold, out of 3 testable claims; one couldn't be tested).
 
+## Worth it?
+
+**Steal the habit.** The spec-first habit (write the API contract, then have a separate agent
+test against it) won the head-to-head, and Claude Code's own sub-agents carried it out without
+ruflo's swarm. The pitch is Mostly hype and the footprint is heavy (262 files, 6 global
+writes), so installing ruflo isn't worth it for a build like this. Confirmed by the user's
+Yay/Yay on both builds.
+
 ## Learnings from this skill test
 
 ### Things ruflo did better (worth including in our flow)
