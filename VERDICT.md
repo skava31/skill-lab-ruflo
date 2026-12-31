@@ -42,6 +42,17 @@
 - Ruflo's own summary said its helper agents ran on a smaller model. The session logs show they
   didn't, which is why I never take a run's self-report at face value.
 
+## Hype or real?
+
+**Mostly hype, even though it won.**
+
+- Its swarm didn't do what the README says: the agents that wrote and tested the code never used
+  ruflo's shared memory. The win came from the spec-first habit, which Claude Code's own
+  sub-agents carried out.
+- The install had fewer agents and skills than advertised, and needed its server pre-downloaded
+  before the first session worked. The self-learning claim needs more than one run to test.
+- Full evidence: [claims.md](claims.md).
+
 ## Worth copying
 
 **Five habits I'm adding to my own prompts, none of which need ruflo.**
