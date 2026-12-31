@@ -75,6 +75,19 @@ Screenshots: `screenshots/with-skill.png`, `screenshots/without-skill.png`.
 Not verified by the judge: drag-and-drop and the dialogs were not clicked through (the browser
 preview tool was unavailable); screenshots show both boards rendering live data.
 
+## Pitch check
+
+Claims picked after the run, rated against the scored with-skill run (`docs/rubrics/claims.md`).
+
+| # | Claim | Result | Evidence |
+|---|---|---|---|
+| 1 | "Full Ruflo loop — 98 agents, 60+ commands, 30 skills, MCP server, hooks, daemon" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L77)) | ⚠️ Partly | The install had 148 command files, 9 hook types and the MCP server, but 17 agent definition files and 22 skills, not 98 and 30. I installed 3.88.1 and the README is from 3.88.3, and the README may count agent types the CLI can spawn rather than files. |
+| 2 | "`init` adds ruflo's agents, hooks, memory and MCP server to the project, and Claude Code picks them up on its next start." ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L60)) | ⚠️ Partly | In the scored run the hooks fired and the MCP server connected, but only after I pre-downloaded the server: in an earlier pilot it timed out on first start. Init also wrote to global config outside the project, which I reverted. |
+| 3 | "Swarms with shared memory and consensus" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L426)) | ❌ Didn't hold | The two sub-agents that wrote and tested the code made zero ruflo tool calls; the API contract reached the tester through its prompt. ruflo's `agent_spawn` entries were records only, and no consensus step ran. |
+| 4 | "Agents learn from past successes and get smarter" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L285)) | ➖ Couldn't test | One fresh run can't show it. `memory_search` found no earlier pattern and the run stored one, but no later session used it. |
+
+**Pitch label: Mostly hype** (score 0.33: two partly, one didn't hold, out of 3 testable claims; one couldn't be tested).
+
 ## Learnings from this skill test
 
 ### Things ruflo did better (worth including in our flow)

@@ -10,6 +10,8 @@
 | Installed artifact | npm `ruflo@3.88.1` -> `@claude-flow/cli@3.88.1` (latest published; repo HEAD 3.88.3 is not yet on npm) |
 | Stars / popularity note | ~85.6k stars, MIT |
 | Mode | A/B |
+| Opponent | vanilla Claude Code |
+| Pitch run | reused (claims checked after the run) |
 | Model | Opus 5.5 (`claude-opus-5-5`), both arms |
 | Date | 2026-12-29 (setup), 2026-12-30 (scored run) |
 
@@ -72,6 +74,17 @@ RUN-SUMMARY.md format:
 - known gaps: <what doesn't work or wasn't checked, or "none">
 - friction: <errors, retries, blocks, dead ends, or "none">
 ```
+
+## Claims
+
+Picked after the run (the pitch check didn't exist yet), from [ruflo's README at `781dc15`](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md). Every testable claim was reachable from the scored with-skill run, so there was no extra pitch run.
+
+| # | Claim | Test | Held means | Covered by |
+|---|---|---|---|---|
+| 1 | "Full Ruflo loop — 98 agents, 60+ commands, 30 skills, MCP server, hooks, daemon" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L77)) | Count what `npx ruflo init` put in the folder | Roughly the advertised numbers, and each part present | ab-run |
+| 2 | "`init` adds ruflo's agents, hooks, memory and MCP server to the project, and Claude Code picks them up on its next start." ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L60)) | Start a fresh session after init and check the hooks fire and the MCP server connects | Everything works in the first session with no extra steps | ab-run |
+| 3 | "Swarms with shared memory and consensus" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L426)) | Check the transcripts: do the agents doing the work read shared ruflo memory, and does any consensus step run? | The working agents share state through ruflo memory, and some consensus step runs | ab-run |
+| 4 | "Agents learn from past successes and get smarter" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L285)) | Would need a second session on a related task, to see whether stored patterns change the work | A later session visibly reuses what an earlier one stored | none |
 
 ## What is being installed (important context)
 
