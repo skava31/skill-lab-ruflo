@@ -5,6 +5,7 @@
 - I asked two Claude Code sessions to "build me a project management system". One used ruflo,
   the other was vanilla Claude Code.
 - Ruflo's build scored 8.1 out of 10 and the vanilla one 7.0. I'd ship either.
+- Its pitch is mostly real, from a separate run with the claims written down first.
 - Worth it? Steal the habit, because the spec-first habit won the head-to-head and doesn't need
   ruflo to work.
 - The charts, screenshots and code differences are in the [README](README.md). This page is
@@ -46,14 +47,15 @@
 
 ## Hype or real?
 
-**Mostly hype, even though it won.**
+**Mostly real, once I asked for its swarm directly.**
 
-- Its swarm didn't do what the README says: the agents that wrote and tested the code never used
-  ruflo's shared memory. The win came from the spec-first habit, which Claude Code's own
-  sub-agents carried out.
-- The install had fewer agents and skills than advertised, and needed its server pre-downloaded
-  before the first session worked. The self-learning claim needs more than one run to test.
-- Full evidence: [claims.md](claims.md).
+- In the head-to-head build, the agents that wrote and tested the code never used ruflo. In a
+  separate pitch run, with ruflo's own example task, every review agent stored its findings in
+  ruflo's memory and a ruflo vote picked the module.
+- That swarm is bookkeeping around Claude Code's own sub-agents: `agent_spawn` runs nothing, and
+  the lead cast most of the votes. A second session did get the first one's findings back, but it
+  had already found the bug in the repo.
+- The install had fewer agents and skills than advertised. Full evidence: [claims.md](claims.md).
 
 ## Worth copying
 

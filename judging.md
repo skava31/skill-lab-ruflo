@@ -77,6 +77,31 @@ preview tool was unavailable); screenshots show both boards rendering live data.
 
 ## Pitch check
 
+Rated on the pitch run in `pitch/` (2026-12-30), against claims, tests and "held" lines published
+before it ran ([commit bcb621c](https://github.com/skava31/skill-lab-ruflo/commit/bcb621c9816ce5022563f83af07b266ee9f6c8d4)).
+Evidence: `evidence/pitch-tool-calls.md` (tool calls per agent from both transcripts).
+
+| # | Claim | Result | Evidence |
+|---|---|---|---|
+| 1 | "Full Ruflo loop — 98 agents, 60+ commands, 30 skills, MCP server, hooks, daemon" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L77)) | ⚠️ Partly | The fresh install has 136 command files, 9 hook types, the MCP server and a daemon, but 17 agent definition files and 22 skills, not 98 and 30. The CLI's own agent-type lists top out at 31 names. |
+| 2 | "`init` adds ruflo's agents, hooks, memory and MCP server to the project, and Claude Code picks them up on its next start." ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L60)) | ✅ Held | Session 1 was the first session after init, with no pre-start step. Both session-start hooks ran, and its first `claude-flow` calls (`guidance_brain`, `memory_search`, `hooks_route`) worked with no retry. Outside the claim: init also writes to global Claude Code and Codex config (caught in a throwaway HOME here). |
+| 3 | "Swarms with shared memory and consensus" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L426)) | ✅ Held | In both sessions each working sub-agent stored its findings in ruflo memory (`memory_store`, 4 of 4 agents), and the lead read them back. A ruflo quorum vote (`hive-mind_consensus`) combined two agents' verdicts: "server.js is riskiest", approved 2-0. Caveats: `agent_spawn` only registers a record, so the work ran in Claude Code's own sub-agents; one of the two votes in session 1, and both in session 2, were cast by the lead for the agents; the vote needed workarounds (`hive-mind_join` by id, a re-proposal, a forced shutdown). |
+| 4 | "Agents learn from past successes and get smarter" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L285)) | ⚠️ Partly | Session 2's `memory_search` brought back session 1's findings, its consensus result and its stored pattern. But session 2 had already read the bug list in `test/server.test.js` (left in the repo by session 1) before it searched; its search words came from that file, and it said it treated the memory as unverified. Retrieved, not visibly used. |
+
+**Pitch label: Mostly real** (score 0.75: two held, two partly, out of 4 testable claims).
+
+Session 2 did its job: it fixed the crash (three inputs: `GET //`, malformed percent-encoding, a
+NUL byte) and its three new tests fail on the original `server.js` and pass on the fix. Checked by
+the judge: `npm test` 29/30 passing, the one left is a separate todo (413 reply).
+
+**What changed from the first pitch check:** that one was done after the head-to-head, from its
+evidence, and gave Mostly hype (0.33). There, the sub-agents made no ruflo calls and claim 4
+couldn't be tested. Asked to use ruflo's swarm directly, the sub-agents did use its memory and the
+lead ran its consensus, and a second session got the memory back. The head-to-head verdict
+doesn't change.
+
+<details><summary>First pitch check (after the head-to-head, superseded)</summary>
+
 Claims picked after the run, rated against the scored with-skill run (`docs/rubrics/claims.md`).
 
 | # | Claim | Result | Evidence |
@@ -88,13 +113,16 @@ Claims picked after the run, rated against the scored with-skill run (`docs/rubr
 
 **Pitch label: Mostly hype** (score 0.33: two partly, one didn't hold, out of 3 testable claims; one couldn't be tested).
 
+</details>
+
 ## Worth it?
 
 **Steal the habit.** The spec-first habit (write the API contract, then have a separate agent
-test against it) won the head-to-head, and Claude Code's own sub-agents carried it out without
-ruflo's swarm. The pitch is Mostly hype and the footprint is heavy (262 files, 6 global
-writes), so installing ruflo isn't worth it for a build like this. Confirmed by the user's
-Yay/Yay on both builds.
+test against it) won the head-to-head, and Claude Code's own sub-agents carried it out. The pitch
+run shows ruflo's swarm features do work when asked for (Mostly real), but they are coordination
+records around Claude Code's own sub-agents, and a review plus one fix took 745 s and 8.5M tokens.
+With a heavy footprint (262 files, global writes on every session start), installing ruflo isn't
+worth it for a build like this; its memory hand-off between sessions is the part worth copying.
 
 ## Learnings from this skill test
 
@@ -108,6 +136,8 @@ Yay/Yay on both builds.
 | The lead ("integration owner") re-ran the build and tests itself before finishing | Agent reports weren't taken on trust | Always make the lead verify agents' claims before reporting done |
 | Kept validation in its own module, with real calendar-date checks | Fewer edge cases slipped through than in the control arm | Put boundary validation in one module and test it directly |
 | Finished with a security scan | Cheap last check | Add a final robustness pass: malformed URLs, oversized bodies, invalid dates |
+| Pitch run: each review agent stored its findings in a shared store, and the next session found them with one search | A second session could pick up where the first stopped | End multi-agent work with a short findings file, keyed by task, that the next session reads first |
+| Pitch run: two reviewers worked without the lead's hypothesis, then a vote settled the pick | Both found the same crash on their own, which made the pick more credible | For "find the worst bug" tasks, ask two independent sub-agents and compare before acting |
 
 ### Things ruflo did worse (not worth adding to our flow)
 
@@ -120,3 +150,6 @@ Yay/Yay on both builds.
 | Used 2.3x the tokens and 1.2x the time | Overhead of the agent loop | Use the contract-plus-tester pattern only when quality matters more than speed |
 | Thinner product: no team members, task ordering or activity feed, and a JSON file instead of a database | The control arm built the richer app | Keep the plain flow's product scope; add the tester pattern on top |
 | Left a scan file inside `src/` and misreported the agents' model in its summary | Self-reports can't be trusted | Keep judge verification; never score from RUN-SUMMARY.md alone |
+| Pitch run: `agent_spawn` runs nothing, `analyze_file-risk` ranks files by size only, and the consensus vote needed three workarounds (join by id, re-propose, forced shutdown) | The real review came from Claude Code's sub-agents; the vote was mostly cast by the lead | Skip ruflo's spawn, risk score and vote; use plain sub-agents |
+| Pitch run: 745 s and 8.5M tokens for a review, tests and one fix | Heavy for a 1,300-line repo | Not worth it for small repos |
+| Lab design: session 1 left its bug list in `test/server.test.js`, so session 2 found the bug from the repo before it asked ruflo | Claim 4 could only be rated Partly, not cleanly | For a learning claim, reset the repo between sessions (keep only the skill's own store) |
