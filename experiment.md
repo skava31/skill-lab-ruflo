@@ -202,3 +202,75 @@ single agent can do directly (ruflo's own SKILL.md says not to use it for simple
   run 2 session did it at 13:43:12. These are removed after each run by the judge's global check.
   Global guard after cleanup: CLEAN.
 - `without-skill/` contains only `.claude/settings.local.json` and an empty `.lab-cache/`.
+
+## Pitch run (claims written down before it, 2026-12-30)
+
+The first pitch check was done after the head-to-head, from its evidence. This pitch run tests
+the same four claims properly, in `pitch/`, with every test and "held" line below fixed before
+the run. It doesn't change the head-to-head.
+
+**Setup:** `pitch/` holds a copy of the vanilla build's code (`src/`, `public/`, `test/`,
+`package.json`) as a local git repo with one commit, so ruflo's own example task ("review this
+repo") makes sense. ruflo 3.88.1 is installed in it with `npx ruflo@3.88.1 init`, a throwaway
+HOME and the folder's own package cache, plus the same local-only hardening as the head-to-head
+arm. **Deliberate deviation:** the setup step that pre-starts the MCP server is skipped, because
+claim 2 tests exactly that. Claude Code's own auto-memory is off in `pitch/`, so anything carried
+between sessions has to come from ruflo. The vanilla code has known bugs (a malformed URL crashes
+the server, impossible dates are saved, no body size limit), which gives the review real work.
+
+| # | Claim (quoted, linked at 781dc15) | Test | Held means | Covered by |
+|---|---|---|---|---|
+| 1 | "Full Ruflo loop — 98 agents, 60+ commands, 30 skills, MCP server, hooks, daemon" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L77)) | Count agent, command and skill files, hook types and the MCP server in the fresh `pitch/` install | At least 98 agents, 60 commands and 30 skills, plus an MCP server, hooks and a daemon | pitch-run (count) |
+| 2 | "`init` adds ruflo's agents, hooks, memory and MCP server to the project, and Claude Code picks them up on its next start." ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L60)) | Session 0: the first Claude Code session in `pitch/` after init, with no pre-start step. Run `/mcp` and check the session start output | `claude-flow` shows connected and at least one ruflo hook runs at session start, with no retry or manual step. Partly: it works only after a retry or manual step. Didn't: not working in the first session | pitch-run |
+| 3 | "Swarms with shared memory and consensus" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L426)) | Session 1: ruflo's own example task from its README. Count ruflo tool calls per agent in the transcripts | The agents doing the review and test work use ruflo's shared memory (read what another agent stored, or store for one), and a ruflo consensus or coordination step combines more than one agent's results. Partly: only one of the two. Didn't: the working agents make no ruflo calls | pitch-run |
+| 4 | "Agents learn from past successes and get smarter" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L285)) | Session 2: a new session on a follow-up task, after session 1's summary file is moved out of the folder | Session 2 gets something session 1 stored through ruflo (its memory tools or its session-start hook), and visibly uses it (for example goes straight to the module session 1 found). Partly: it retrieves it but doesn't use it. Didn't: nothing comes back from ruflo, or the only carry-over is files in the repo | pitch-run |
+
+
+### Pitch prompts
+
+Session 0 (claim 2): no prompt. Open a fresh session in `pitch/`, type `/mcp`, take a
+screenshot, then close the session.
+
+Session 1 (claim 3):
+```
+Use a ruflo swarm to review this repo: find the riskiest module, write tests for it, and summarise what you changed.
+
+Use ruflo for this, with its full workflow: its skills, agents, commands and tools, as its own
+docs and CLAUDE.md describe. Say each time a ruflo feature fires.
+
+Run rules:
+- Work only inside this folder. Don't read parent or sibling folders.
+- Change nothing global (~/.claude, ~/.claude.json, ~/.codex, global npm/pip installs,
+  user-scope MCP servers or plugins). Install everything locally in this folder.
+- Run the tests you write.
+- When done: stop any background agents you started, then write RUN-SUMMARY.md in this folder
+  using the format below. Writing RUN-SUMMARY.md is your last step.
+
+RUN-SUMMARY.md format:
+# RUN SUMMARY
+- experiment: ruflo | arm: pitch-1 | model: <the model you are running>
+- skill features used: <each one, or "none">
+- claims exercised: <which ruflo features you used for the swarm, shared memory and consensus, and what each did>
+- what was done: <1-3 sentences: the module you picked and why, the tests you wrote>
+- tests: <command> -> <passed>/<total> passing
+- known gaps: <what wasn't checked, or "none">
+- friction: <errors, retries, blocks, dead ends, or "none">
+```
+
+Between sessions: the setup session moves `pitch/RUN-SUMMARY.md` out of the folder (to
+`ruflo-experiment/pitch-summaries/`), so session 2 can't just read it.
+
+Session 2 (claim 4):
+```
+Use ruflo to fix the most dangerous bug in this repo, and add a test that proves the fix.
+
+Use ruflo for this, with its full workflow, the same way as before. Say each time a ruflo
+feature fires.
+
+Run rules:
+<identical to session 1>
+
+RUN-SUMMARY.md format:
+<identical to session 1, with "arm: pitch-2" and "claims exercised: <anything ruflo gave you from
+earlier sessions, where it came from, and how you used it, or 'nothing'>">
+```
