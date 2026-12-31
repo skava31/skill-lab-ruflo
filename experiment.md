@@ -226,6 +226,51 @@ the server, impossible dates are saved, no body size limit), which gives the rev
 | 4 | "Agents learn from past successes and get smarter" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L285)) | Session 2: a new session on a follow-up task, after session 1's summary file is moved out of the folder | Session 2 gets something session 1 stored through ruflo (its memory tools or its session-start hook), and visibly uses it (for example goes straight to the module session 1 found). Partly: it retrieves it but doesn't use it. Didn't: nothing comes back from ruflo, or the only carry-over is files in the repo | pitch-run |
 
 
+### Pitch run record (2026-12-30)
+
+- `npx ruflo@3.88.1 init` exited 0. It also ran `claude plugin marketplace add ruvnet/ruflo --scope
+  project` and installed four plugins (ruflo-mods, ruflo-swarm, ruflo-console, ruflo-protector),
+  all unsigned; its own scan flags them for running host commands, network calls and any tool.
+- **Global writes, caught in the throwaway HOME** (none reached the real one): `~/.claude/`
+  (plugin cache, marketplaces, `known_marketplaces.json`, `installed_plugins.json`, a `CLAUDE.md`,
+  backups), `~/.claude.json`, `~/.codex/` (`config.toml`, plugin cache, marketplaces),
+  `~/.claude-flow/` (update state, plugin check) and `~/Library/Caches/node-gyp`. Even
+  `ruflo agent --help` wrote `~/.claude-flow/update-state.json`. No file in `pitch/` points at
+  the throwaway HOME; both were deleted. The global check after it: clean.
+- Hardening applied to `.claude/settings.json`:
+  removed `enabledPlugins`, `extraKnownMarketplaces`, `statusLine`; added the three `RUFLO_*`
+  opt-outs. The MCP server was **not** pre-started (claim 2).
+- **Claim 1 count** (fresh install): 17 agent definition files (+1 browser agent YAML), 136
+  command files (148 with READMEs), 22 skills (+4 Codex skills under `.agents/`), 9 hook event
+  types, the `claude-flow` MCP server, and a daemon (`ruflo daemon start`, configured in
+  settings). The CLI's own agent-type lists top out at 31 names (`commands/route.js`); the
+  string "98 agents" appears once in its code. Rated at judging against the fixed "held" line.
+- **Footprint:** 265 files added, 5.8 MB (without the package cache, the app code and the lab's
+  own settings files); 5 global locations written (in the throwaway HOME).
+- ruflo memory starts empty: `.swarm/memory.db` has 0 memory entries, patterns or trajectories.
+- Clean slate: the lab's clean-slate settings (no personal skills, plugins, MCP servers or global
+  CLAUDE.md), plus Claude Code's auto-memory off (`autoMemoryEnabled: false`). Global baseline
+  taken again.
+- **Change to the plan:** session 0 was skipped. Session 1 was the first session in `pitch/` after
+  init, so claim 2 is judged from its transcript: the session-start hook results and whether its
+  first `claude-flow` tool calls worked with no retry. There's no `/mcp` screenshot.
+- **Session 1 (2026-12-30, 21:14):** it asked whether to fix the three server.js bugs; the answer
+  was no, to keep the run to its prompt and leave work for session 2. Its summary was moved out of the folder. Repo change: `test/server.test.js` only (uncommitted).
+  ruflo memory after it: 6 entries in `.swarm/agentdb-memory.db` (both agents' findings under
+  `swarm-review`, the consensus result, the pattern `risk-review/node-http-static-crash`, task
+  feedback, a causal edge). Global writes: `~/.claude-flow/update-state.json` and
+  `~/.config/ruflo/policy-trust/` at 21:14, as expected; both removed, global check clean.
+- **Session 2 (2026-12-30, 21:37):** fixed the server.js crash (`GET //`, malformed
+  percent-encoding, NUL byte) and turned the two todo crash tests into real ones plus a third.
+  Judge check: `npm test` 29/30 (1 todo
+  left, the 413 bug); the 3 crash tests fail on the original code. Global writes again
+  (`~/.claude-flow/` with `learning-loop-origin`, `~/.config/ruflo/policy-trust/`), removed,
+  global check clean.
+- **Measured** (from the transcripts, active time only): session 1 439 s, 4,855,766 tokens
+  (34,254 output), not counting the 7 minutes it waited for an answer; session 2 306 s,
+  3,649,343 tokens (21,097 output). Pitch run total: 745 s, 8,505,109 tokens.
+- Judged 2026-12-30: pitch label **Mostly real** (see `judging.md`).
+
 ### Pitch prompts
 
 Session 0 (claim 2): no prompt. Open a fresh session in `pitch/`, type `/mcp`, take a

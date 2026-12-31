@@ -1,0 +1,13 @@
+{
+  "name": "pm-system",
+  "version": "1.0.0",
+  "description": "Lightweight project management system (projects, tasks, kanban board, members, comments)",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "private": true,
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test \"test/**/*.test.js\""
+  }
+}

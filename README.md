@@ -7,8 +7,8 @@
 - One had [ruflo](https://github.com/ruvnet/ruflo) installed, a popular multi-agent harness.
   The other was vanilla Claude Code.
 - Both apps worked, and I'd ship either one. Ruflo's used about twice the tokens.
-- Its own pitch didn't hold up as well: I rate it [mostly hype](#does-it-live-up-to-its-pitch),
-  because its swarm never did the work.
+- Its pitch is [mostly real](#does-it-live-up-to-its-pitch): asked to use its swarm, the
+  memory and the vote worked, but they wrap Claude Code's own sub-agents.
 - **Worth it? Steal the habit.** Writing the spec first and testing against it is what won, and
   Claude Code's own sub-agents can do that without ruflo's 262 files.
 
@@ -97,21 +97,25 @@ flowchart LR
 
 ## Does it live up to its pitch?
 
-**Mostly hype. ruflo built the better app, but none of its big claims fully held up in my test.**
+**Mostly real. When asked to use its swarm, ruflo's memory and consensus did work, but around Claude Code's own sub-agents.**
 
 | What the README says | How I tested it | Result |
 |---|---|---|
-| "Full Ruflo loop — 98 agents, 60+ commands, 30 skills, MCP server, hooks, daemon" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L77)) | Counted what `init` installed | ⚠️ Partly: 148 commands and the hooks, but 17 agent files and 22 skills |
-| "`init` adds ruflo's agents, hooks, memory and MCP server to the project, and Claude Code picks them up on its next start." ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L60)) | Started a fresh session after `init` | ⚠️ Partly: worked only after I pre-downloaded its server |
-| "Swarms with shared memory and consensus" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L426)) | Read the transcripts of the agents doing the work | ❌ Didn't hold: they never touched ruflo's memory |
-| "Agents learn from past successes and get smarter" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L285)) | Needs a second session | ➖ Couldn't test in one run |
+| "Full Ruflo loop — 98 agents, 60+ commands, 30 skills, MCP server, hooks, daemon" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L77)) | Counted what `init` installed | ⚠️ Partly: commands, hooks, server and daemon are there, but 17 agent files and 22 skills |
+| "`init` adds ruflo's agents, hooks, memory and MCP server to the project, and Claude Code picks them up on its next start." ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L60)) | Opened the first session after `init`, with no setup step | ✅ Held: hooks ran and its tools worked first time |
+| "Swarms with shared memory and consensus" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L426)) | Ran ruflo's own example task and counted each agent's ruflo calls | ✅ Held: every review agent stored its findings in ruflo, and a ruflo vote picked the module |
+| "Agents learn from past successes and get smarter" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L285)) | A second session on a follow-up task | ⚠️ Partly: it got the first session's findings back, but had already found the bug in the repo |
 
-- The swarm claim mattered most. The coder and tester that did the work were Claude Code's own
-  sub-agents, and they made zero ruflo tool calls. The spec reached the tester in its prompt.
-- So the habit that won the head-to-head (write the spec, then test against it) didn't need
-  ruflo's swarm. Claude Code's built-in sub-agents did that part.
-- I picked these claims after the run, because the pitch check is newer than this test. Two
-  partly held and one didn't, out of three I could test. Full evidence: [claims.md](claims.md).
+- I wrote these claims and what counts as "held" down, and published them, before this run.
+  It was a separate run of two sessions, after the head-to-head.
+- ruflo's `agent_spawn` only registers a record. The reviews ran in Claude Code's own sub-agents,
+  and the lead cast 3 of the 4 votes for them.
+- The two sessions took 745 s and 8.5M tokens for a review, new tests and one bug fix.
+- In the head-to-head build nobody asked the sub-agents to use ruflo, and they didn't, so the
+  habit that won there still didn't need its swarm.
+- A first check, done after the head-to-head from its evidence, said mostly hype. This run
+  replaces it ([corrections](https://github.com/skava31/claude-skill-lab/blob/main/CORRECTIONS.md)).
+  Full evidence: [claims.md](claims.md).
 
 ## What it took
 
@@ -167,11 +171,13 @@ flowchart LR
   requests. Then I looked at both apps myself.
 - This test was judged before the lab scored builds blind, so the judge knew which build had
   ruflo.
+- The pitch run's two sessions worked on a copy of the vanilla build's code, in their own folder
+  ([setup](claims.md#how-the-pitch-run-was-set-up)).
 - It's one run per side, so read it as one data point.
 - More detail: [VERDICT.md](VERDICT.md) (the write-up and what I learned), [claims.md](claims.md)
   (the pitch check, with the evidence in [evidence/](evidence/)),
-  [judging.md](judging.md) (scores and code differences) and [experiment.md](experiment.md)
-  (setup and the exact prompts).
+  [judging.md](judging.md) (scores and code differences), [experiment.md](experiment.md)
+  (setup and the exact prompts) and [arms/pitch/](arms/pitch/) (the pitch run's code and summaries).
 - I tested ruflo 3.88.1 ([source at `781dc15`](https://github.com/ruvnet/ruflo/tree/781dc157bfb073dfda00e4631e650a1eb00362fc)).
   Its code isn't copied here.
 
