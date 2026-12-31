@@ -42,8 +42,11 @@ Two changes from the published plan, both noted before judging:
 - Session 1 asked to fix the bugs it found. The answer was no, to keep it to its task and leave
   work for session 2.
 
-What I'd change next time: reset the repo between the two sessions. Session 1's tests pointed
-session 2 at the bug before it asked ruflo, so claim 4 couldn't be rated cleanly.
+This run predates the lab's one-prompt rule. Since 2026-12-31 every test is one prompt per
+session, at most 3 sessions per experiment, and a pitch run is a single session. A claim like
+claim 4 is now checked inside that session (one step stores through the skill, a later step must
+get it back), or marked out of scope. Here, session 1's tests pointed session 2 at the bug before
+it asked ruflo, which is why claim 4 is only partly.
 
 ## First check (after the head-to-head, superseded)
 
