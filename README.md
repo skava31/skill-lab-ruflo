@@ -9,6 +9,8 @@
 - Both apps worked, and I'd ship either one. Ruflo's used about twice the tokens.
 - Its own pitch didn't hold up as well: I rate it [mostly hype](#does-it-live-up-to-its-pitch),
   because its swarm never did the work.
+- **Worth it? Steal the habit.** Writing the spec first and testing against it is what won, and
+  Claude Code's own sub-agents can do that without ruflo's 262 files.
 
 | ruflo | vanilla Claude Code |
 |---|---|
@@ -125,6 +127,9 @@ flowchart LR
 - The setup was the bigger job. Ruflo's installer changed my global Claude Code and Codex
   settings, and it adds about 260 files to the project. I had to undo the global changes by
   hand.
+- Footprint: the install added 262 files (6.3 MB) and wrote to 6 places outside its folder:
+  my global Claude Code instructions, another coding tool's config and two of its plugin
+  folders, and two of ruflo's own folders in my home directory.
 
 ## What I'm taking from it
 
@@ -160,9 +165,11 @@ flowchart LR
 - Both sessions ran Opus 5.5 in clean folders, and neither could see the other.
 - A third Claude session that built neither app scored them, ran their tests and sent the bad
   requests. Then I looked at both apps myself.
+- This test was judged before the lab scored builds blind, so the judge knew which build had
+  ruflo.
 - It's one run per side, so read it as one data point.
 - More detail: [VERDICT.md](VERDICT.md) (the write-up and what I learned), [claims.md](claims.md)
-  (the pitch check),
+  (the pitch check, with the evidence in [evidence/](evidence/)),
   [judging.md](judging.md) (scores and code differences) and [experiment.md](experiment.md)
   (setup and the exact prompts).
 - I tested ruflo 3.88.1 ([source at `781dc15`](https://github.com/ruvnet/ruflo/tree/781dc157bfb073dfda00e4631e650a1eb00362fc)).

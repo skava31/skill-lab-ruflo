@@ -5,6 +5,8 @@
 - I asked two Claude Code sessions to "build me a project management system". One used ruflo,
   the other was vanilla Claude Code.
 - Ruflo's build scored 8.1 out of 10 and the vanilla one 7.0. I'd ship either.
+- Worth it? Steal the habit, because the spec-first habit won the head-to-head and doesn't need
+  ruflo to work.
 - The charts, screenshots and code differences are in the [README](README.md). This page is
   about what I expected, what surprised me and what I'm keeping.
 

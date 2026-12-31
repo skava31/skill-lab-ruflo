@@ -8,7 +8,7 @@
 | Skill repo | https://github.com/ruvnet/ruflo |
 | Commit SHA (reviewed source) | 781dc157bfb073dfda00e4631e650a1eb00362fc (v3.88.3, 2026-12-30) |
 | Installed artifact | npm `ruflo@3.88.1` -> `@claude-flow/cli@3.88.1` (latest published; repo HEAD 3.88.3 is not yet on npm) |
-| Stars / popularity note | ~85.6k stars, MIT |
+| Stars at test | 85.6k (MIT) |
 | Mode | A/B |
 | Opponent | vanilla Claude Code |
 | Pitch run | reused (claims checked after the run) |
@@ -85,6 +85,16 @@ Picked after the run (the pitch check didn't exist yet), from [ruflo's README at
 | 2 | "`init` adds ruflo's agents, hooks, memory and MCP server to the project, and Claude Code picks them up on its next start." ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L60)) | Start a fresh session after init and check the hooks fire and the MCP server connects | Everything works in the first session with no extra steps | ab-run |
 | 3 | "Swarms with shared memory and consensus" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L426)) | Check the transcripts: do the agents doing the work read shared ruflo memory, and does any consensus step run? | The working agents share state through ruflo memory, and some consensus step runs | ab-run |
 | 4 | "Agents learn from past successes and get smarter" ([source](https://github.com/ruvnet/ruflo/blob/781dc157bfb073dfda00e4631e650a1eb00362fc/README.md?plain=1#L285)) | Would need a second session on a related task, to see whether stored patterns change the work | A later session visibly reuses what an earlier one stored | none |
+
+## Footprint
+
+Measured from the install audit, right after `npx ruflo@3.88.1 init` and before any run.
+
+| files_added | size_mb | global_writes | Where it wrote outside the folder |
+|---|---|---|---|
+| 262 | 6.3 | 6 | global Claude Code instructions (`~/.claude/CLAUDE.md`); another coding tool's global config and two of its plugin folders; `~/.claude-flow/` and `~/.config/ruflo/` at every session start |
+
+All were reverted; see the install audit below.
 
 ## What is being installed (important context)
 
